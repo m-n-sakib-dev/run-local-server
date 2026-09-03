@@ -18,6 +18,9 @@ mac:
     - zip
   category: public.app-category.developer-tools
   icon: build/icon.png
-  # Personal tool, so no Apple Developer ID signing or notarisation. Gatekeeper
-  # will warn on first open — right-click → Open once and macOS remembers.
-  identity: null
+  # No Apple Developer ID, so sign ad-hoc ("-") rather than not at all. An
+  # unsigned bundle has unsealed resources, which makes macOS report the app as
+  # "damaged" on another machine instead of the milder unverified-developer
+  # prompt. Ad-hoc still isn't notarised: recipients approve it once under
+  # System Settings → Privacy & Security → Open Anyway.
+  identity: '-'

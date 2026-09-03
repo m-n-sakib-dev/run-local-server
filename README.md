@@ -40,8 +40,35 @@ npm run dist    # builds "dist/Server Manager-<version>-arm64.dmg"
 Requires Xcode Command Line Tools — `node-pty` is a native module and is compiled
 on install.
 
-The packaged app is not code-signed (it's a personal tool), so the first launch
-needs **right-click → Open** to get past Gatekeeper. macOS remembers after that.
+## Sharing it with someone else
+
+The build is **ad-hoc signed, not notarised** — there's no Apple Developer ID
+behind it. It runs fine, but macOS treats it as coming from an unidentified
+developer, so the recipient has to approve it once.
+
+**Sending the app** (`dist/Server Manager-<version>-arm64.dmg`, ~128 MB — too big
+for most chat apps, so use Drive/WeTransfer/a GitHub release):
+
+1. Open the DMG, drag **Server Manager** to Applications.
+2. First launch is blocked. Open **System Settings → Privacy & Security**, scroll
+   to the message about Server Manager, click **Open Anyway**, then launch again
+   and confirm. (On macOS 15+ the old right-click → Open shortcut no longer
+   works for unsigned apps.)
+3. If it's still refused, `xattr -dr com.apple.quarantine "/Applications/Server Manager.app"`
+   clears the download flag.
+
+**Requirements for the recipient:** an Apple Silicon Mac. The build is arm64-only
+— an Intel Mac needs a universal build (`electron-builder --mac --universal`).
+Nothing else is needed: Node, Xcode tools and node-pty are all bundled.
+
+**Or let them build it** — for another developer this is the cleanest route, with
+no Gatekeeper friction at all: clone the repo, `npm install`, `npm run dev`.
+
+Each person's projects live in their own `~/Library/Application Support/Server Manager/data.json`;
+nothing is shared or synced between machines.
+
+To ship it without any warnings you'd need the Apple Developer Program ($99/yr)
+to sign with a Developer ID and notarise the build.
 
 ## Where things live
 
