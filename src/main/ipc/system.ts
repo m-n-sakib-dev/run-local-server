@@ -1,0 +1,20 @@
+import { dialog, ipcMain } from 'electron'
+import { IPC } from '@shared/ipcChannels'
+import { setAutoLaunch, syncAutoLaunchFromOs } from '../autoLaunch'
+import { getMainWindow } from '../window'
+
+export function registerSystemIpc(): void {
+  ipcMain.handle(IPC.dialogSelectDirectory, async (): Promise<string | null> => {
+    const win = getMainWindow()
+    const result = win
+      ? await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] })
+      : await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
+    return result.canceled ? null : (result.filePaths[0] ?? null)
+  })
+
+  ipcMain.handle(IPC.settingsGetAutoLaunch, (): boolean => syncAutoLaunchFromOs())
+
+  ipcMain.handle(IPC.settingsSetAutoLaunch, (_event, enabled: boolean): boolean =>
+    setAutoLaunch(enabled)
+  )
+}

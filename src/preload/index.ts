@@ -1,0 +1,58 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { IPC } from '@shared/ipcChannels'
+import type { RendererApi } from '@shared/api'
+import type { CommandRuntimeState, PtyDataPayload } from '@shared/types'
+
+// Every mounted terminal registers its own pty:data listener, so the default
+// cap of 10 would start printing MaxListeners warnings at ~10 commands.
+ipcRenderer.setMaxListeners(0)
+
+const api: RendererApi = {
+  loadState: () => ipcRenderer.invoke(IPC.stateLoad),
+
+  projects: {
+    create: (input) => ipcRenderer.invoke(IPC.projectsCreate, input),
+    update: (id, patch) => ipcRenderer.invoke(IPC.projectsUpdate, id, patch),
+    remove: (id) => ipcRenderer.invoke(IPC.projectsDelete, id)
+  },
+
+  commands: {
+    create: (projectId, input) => ipcRenderer.invoke(IPC.commandsCreate, projectId, input),
+    update: (id, patch) => ipcRenderer.invoke(IPC.commandsUpdate, id, patch),
+    remove: (id) => ipcRenderer.invoke(IPC.commandsDelete, id),
+    start: (id) => ipcRenderer.invoke(IPC.commandsStart, id),
+    stop: (id) => ipcRenderer.invoke(IPC.commandsStop, id),
+    restart: (id) => ipcRenderer.invoke(IPC.commandsRestart, id),
+    getAllRuntimeStatus: () => ipcRenderer.invoke(IPC.commandsGetAllRuntimeStatus),
+    getBuffer: (id) => ipcRenderer.invoke(IPC.commandsGetBuffer, id),
+    resize: (id, cols, rows) => ipcRenderer.send(IPC.commandsResize, id, cols, rows)
+  },
+
+  selectDirectory: () => ipcRenderer.invoke(IPC.dialogSelectDirectory),
+
+  settings: {
+    getAutoLaunch: () => ipcRenderer.invoke(IPC.settingsGetAutoLaunch),
+    setAutoLaunch: (enabled) => ipcRenderer.invoke(IPC.settingsSetAutoLaunch, enabled)
+  },
+
+  onPtyData(commandId, cb) {
+    // One shared channel, filtered here — simpler than per-command channel names.
+    const listener = (_event: IpcRendererEvent, payload: PtyDataPayload): void => {
+      if (payload.commandId === commandId) cb(payload.data, payload.seq)
+    }
+    ipcRenderer.on(IPC.ptyData, listener)
+    return () => {
+      ipcRenderer.off(IPC.ptyData, listener)
+    }
+  },
+
+  onStatusChanged(cb) {
+    const listener = (_event: IpcRendererEvent, state: CommandRuntimeState): void => cb(state)
+    ipcRenderer.on(IPC.commandsStatusChanged, listener)
+    return () => {
+      ipcRenderer.off(IPC.commandsStatusChanged, listener)
+    }
+  }
+}
+
+contextBridge.exposeInMainWorld('api', api)

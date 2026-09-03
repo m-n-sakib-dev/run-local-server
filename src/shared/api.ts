@@ -1,0 +1,52 @@
+import type {
+  Command,
+  CommandInput,
+  CommandRuntimeState,
+  Project,
+  ProjectInput,
+  PtyBuffer
+} from './types'
+
+/** Definitions are tiny, so every mutation just hands back the full snapshot. */
+export interface AppSnapshot {
+  projects: Project[]
+  commands: Command[]
+}
+
+/** The complete surface the preload bridge exposes to the renderer as `window.api`. */
+export interface RendererApi {
+  loadState(): Promise<AppSnapshot>
+
+  projects: {
+    create(input: ProjectInput): Promise<AppSnapshot>
+    update(id: string, patch: Partial<ProjectInput>): Promise<AppSnapshot>
+    remove(id: string): Promise<AppSnapshot>
+  }
+
+  commands: {
+    create(projectId: string, input: CommandInput): Promise<AppSnapshot>
+    update(id: string, patch: Partial<CommandInput>): Promise<AppSnapshot>
+    remove(id: string): Promise<AppSnapshot>
+    start(id: string): Promise<CommandRuntimeState>
+    stop(id: string): Promise<CommandRuntimeState>
+    restart(id: string): Promise<CommandRuntimeState>
+    getAllRuntimeStatus(): Promise<Record<string, CommandRuntimeState>>
+    /** Scrollback captured so far, so a terminal mounting late doesn't miss output. */
+    getBuffer(id: string): Promise<PtyBuffer>
+    resize(id: string, cols: number, rows: number): void
+  }
+
+  selectDirectory(): Promise<string | null>
+
+  settings: {
+    getAutoLaunch(): Promise<boolean>
+    setAutoLaunch(enabled: boolean): Promise<boolean>
+  }
+
+  /** Subscribes to one command's pty output. Returns an unsubscribe function.
+   *  `seq` is the cumulative offset, so a late-mounting terminal can replay the
+   *  buffer and then skip chunks it already received. */
+  onPtyData(commandId: string, cb: (data: string, seq: number) => void): () => void
+  /** Subscribes to status changes for every command. Returns an unsubscribe function. */
+  onStatusChanged(cb: (state: CommandRuntimeState) => void): () => void
+}

@@ -1,0 +1,27 @@
+/** Channel names shared by main, preload and renderer so they can't drift apart. */
+export const IPC = {
+  /** Returns the whole snapshot (projects + commands); every mutation returns it too. */
+  stateLoad: 'state:load',
+  projectsCreate: 'projects:create',
+  projectsUpdate: 'projects:update',
+  projectsDelete: 'projects:delete',
+
+  commandsCreate: 'commands:create',
+  commandsUpdate: 'commands:update',
+  commandsDelete: 'commands:delete',
+  commandsStart: 'commands:start',
+  commandsStop: 'commands:stop',
+  commandsRestart: 'commands:restart',
+  commandsGetAllRuntimeStatus: 'commands:getAllRuntimeStatus',
+  commandsGetBuffer: 'commands:getBuffer',
+  commandsResize: 'commands:resize',
+
+  dialogSelectDirectory: 'dialog:selectDirectory',
+
+  settingsGetAutoLaunch: 'settings:getAutoLaunch',
+  settingsSetAutoLaunch: 'settings:setAutoLaunch',
+
+  // Push channels (main -> renderer)
+  ptyData: 'pty:data',
+  commandsStatusChanged: 'commands:statusChanged'
+} as const

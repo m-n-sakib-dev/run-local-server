@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/* Tailwind's `dark:` variant follows the data-theme attribute we set on <html>.
+   Most of the time you won't need it — the tokens below already flip per theme. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ══════════════════════════════════════════════════════════════════════════
+   COLOUR TOKENS — the single source of truth for the whole app.
+   Change a value here and it changes everywhere, including the xterm
+   terminals (they read these same variables at runtime via readTerminalTheme).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --surface: #f6f7f9;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eceef2;
+  --surface-hover: #e8ebf0;
+
+  --border: #dcdfe5;
+  --border-strong: #c3c8d1;
+
+  --text: #1b1e24;
+  --text-muted: #646b78;
+
+  --accent: #3b6ef5;
+  --accent-hover: #2f5ede;
+  --accent-fg: #ffffff;
+
+  --success: #17945a;
+  --warning: #b7791f;
+  --danger: #d0342c;
+  --neutral: #8b929e;
+
+  --shadow-panel: 0 1px 2px rgb(16 18 22 / 0.06), 0 8px 24px rgb(16 18 22 / 0.08);
+
+  /* Terminal-only colours (still one place to change them). */
+  --term-bg: #ffffff;
+  --term-fg: #1b1e24;
+  --term-cursor: #3b6ef5;
+  --term-selection: #3b6ef533;
+}
+
+[data-theme='dark'] {
+  --surface: #101216;
+  --surface-raised: #171a20;
+  --surface-sunken: #0b0d10;
+  --surface-hover: #1e222a;
+
+  --border: #262b34;
+  --border-strong: #363d49;
+
+  --text: #e6e9ef;
+  --text-muted: #9099a8;
+
+  --accent: #5b86ff;
+  --accent-hover: #7ba0ff;
+  --accent-fg: #0b0d10;
+
+  --success: #35c07f;
+  --warning: #e0a83a;
+  --danger: #f2635a;
+  --neutral: #737b88;
+
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+
+  --term-bg: #0b0d10;
+  --term-fg: #e6e9ef;
+  --term-cursor: #5b86ff;
+  --term-selection: #5b86ff33;
+}
+
+/* Expose the tokens to Tailwind as utility classes:
+   bg-surface, bg-raised, text-fg, text-muted, border-border, bg-accent, … */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-neutral: var(--neutral);
+
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 6px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Reusable pieces are @utility (not @layer components) so they can be composed
+   with @apply — Tailwind v4 only lets you @apply real utilities. */
+
+/* macOS hiddenInset titlebar: these mark which regions drag the window. */
+@utility drag {
+  -webkit-app-region: drag;
+}
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@utility input {
+  @apply w-full rounded-md border border-border bg-sunken px-2.5 py-1.5 text-fg;
+  @apply outline-none placeholder:text-muted focus:border-accent;
+}
+
+@utility label {
+  @apply mb-1 block text-[11px] font-medium tracking-wide text-muted uppercase;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium;
+  @apply transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-accent-fg hover:bg-accent-hover;
+}
+@utility btn-ghost {
+  @apply btn border border-border text-fg hover:bg-hover;
+}
+@utility btn-danger {
+  @apply btn border border-border text-danger hover:bg-danger hover:text-white;
+}
+
+@utility icon-btn {
+  @apply inline-flex h-7 w-7 items-center justify-center rounded-md text-muted;
+  @apply transition-colors hover:bg-hover hover:text-fg disabled:cursor-not-allowed;
+  @apply disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted;
+}
