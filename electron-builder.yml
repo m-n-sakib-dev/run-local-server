@@ -1,5 +1,5 @@
-appId: com.nazmulsakib.runlocalserver
-productName: run-local-server
+appId: com.nazmulsakib.servermanager
+productName: Server Manager
 directories:
   buildResources: build
   output: dist

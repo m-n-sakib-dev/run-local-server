@@ -1,4 +1,5 @@
-import { app } from 'electron'
+import { join } from 'node:path'
+import { app, nativeImage } from 'electron'
 import { syncAutoLaunchFromOs, wasOpenedAtLogin } from './autoLaunch'
 import { registerCommandIpc } from './ipc/commands'
 import { registerProjectIpc } from './ipc/projects'
@@ -15,6 +16,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => showMainWindow())
 
   app.whenReady().then(() => {
+    // In dev the app runs out of node_modules/electron, so the dock would show
+    // the generic Electron icon. Packaged builds get theirs from the .icns.
+    if (!app.isPackaged) {
+      const icon = nativeImage.createFromPath(join(__dirname, '../../build/icon.png'))
+      if (!icon.isEmpty()) app.dock?.setIcon(icon)
+    }
+
     initStore()
     syncAutoLaunchFromOs()
 

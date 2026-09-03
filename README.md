@@ -1,4 +1,4 @@
-# run-local-server
+# Server Manager
 
 A macOS desktop app for starting your local dev servers. Save the commands you
 normally type in a terminal once, then start, stop and restart them from one
@@ -34,7 +34,7 @@ start/stop/restart button and its own terminal.
 npm install     # also rebuilds node-pty against Electron's ABI
 npm run dev     # hot-reloading dev build
 npm run typecheck
-npm run dist    # builds dist/run-local-server-<version>-arm64.dmg
+npm run dist    # builds "dist/Server Manager-<version>-arm64.dmg"
 ```
 
 Requires Xcode Command Line Tools — `node-pty` is a native module and is compiled

@@ -1,5 +1,6 @@
 {
-  "name": "run-local-server",
+  "name": "server-manager",
+  "productName": "Server Manager",
   "version": "0.1.0",
   "description": "Desktop manager for local dev servers — save project commands once, start/stop/restart them with live terminal output",
   "main": "./out/main/index.js",

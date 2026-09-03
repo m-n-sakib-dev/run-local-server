@@ -18,10 +18,10 @@ export function createTray(): void {
   icon.setTemplateImage(true)
 
   tray = new Tray(icon)
-  tray.setToolTip('run-local-server')
+  tray.setToolTip('Server Manager')
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Open run-local-server', click: () => showMainWindow() },
+      { label: 'Open Server Manager', click: () => showMainWindow() },
       { type: 'separator' },
       // Quit goes through app.quit() so the before-quit hook stops every pty.
       { label: 'Quit', click: () => app.quit() }
