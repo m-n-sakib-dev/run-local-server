@@ -52,4 +52,8 @@ export function registerCommandIpc(): void {
   ipcMain.on(IPC.commandsResize, (_event, id: string, cols: number, rows: number) => {
     ptyManager.resize(id, cols, rows)
   })
+
+  ipcMain.on(IPC.commandsWrite, (_event, id: string, data: string) => {
+    ptyManager.write(id, data)
+  })
 }

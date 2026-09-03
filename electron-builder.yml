@@ -1,0 +1,23 @@
+appId: com.nazmulsakib.runlocalserver
+productName: run-local-server
+directories:
+  buildResources: build
+  output: dist
+
+files:
+  - out/**
+  - package.json
+
+# node-pty ships a native .node binary that cannot be read from inside the asar.
+asarUnpack:
+  - '**/node_modules/node-pty/**'
+
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.developer-tools
+  icon: build/icon.png
+  # Personal tool, so no Apple Developer ID signing or notarisation. Gatekeeper
+  # will warn on first open — right-click → Open once and macOS remembers.
+  identity: null

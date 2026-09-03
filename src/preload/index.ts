@@ -25,7 +25,8 @@ const api: RendererApi = {
     restart: (id) => ipcRenderer.invoke(IPC.commandsRestart, id),
     getAllRuntimeStatus: () => ipcRenderer.invoke(IPC.commandsGetAllRuntimeStatus),
     getBuffer: (id) => ipcRenderer.invoke(IPC.commandsGetBuffer, id),
-    resize: (id, cols, rows) => ipcRenderer.send(IPC.commandsResize, id, cols, rows)
+    resize: (id, cols, rows) => ipcRenderer.send(IPC.commandsResize, id, cols, rows),
+    write: (id, data) => ipcRenderer.send(IPC.commandsWrite, id, data)
   },
 
   selectDirectory: () => ipcRenderer.invoke(IPC.dialogSelectDirectory),

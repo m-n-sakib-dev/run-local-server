@@ -84,6 +84,17 @@ export function resize(commandId: string, cols: number, rows: number): void {
   }
 }
 
+/** Forwards keystrokes from the UI terminal into the running process. */
+export function write(commandId: string, data: string): void {
+  const session = sessions.get(commandId)
+  if (!session) return
+  try {
+    session.pty.write(data)
+  } catch {
+    // Race with an exiting process; nothing to do.
+  }
+}
+
 export function start(commandId: string): CommandRuntimeState {
   if (isRunning(commandId)) return getState(commandId)
 

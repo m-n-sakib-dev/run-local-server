@@ -66,12 +66,16 @@ export function TerminalView({ commandId }: { commandId: string }): React.JSX.El
       ready = true
     })
 
+    // Typing goes to the process, so Ctrl+C and interactive prompts work.
+    const input = term.onData((data) => window.api.commands.write(commandId, data))
+
     const observer = new ResizeObserver(applyFit)
     observer.observe(host)
     applyFit()
 
     return () => {
       observer.disconnect()
+      input.dispose()
       unsubscribe()
       term.dispose()
       termRef.current = null

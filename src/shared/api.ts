@@ -34,6 +34,8 @@ export interface RendererApi {
     /** Scrollback captured so far, so a terminal mounting late doesn't miss output. */
     getBuffer(id: string): Promise<PtyBuffer>
     resize(id: string, cols: number, rows: number): void
+    /** Keystrokes typed into the terminal, so it behaves like a real one. */
+    write(id: string, data: string): void
   }
 
   selectDirectory(): Promise<string | null>

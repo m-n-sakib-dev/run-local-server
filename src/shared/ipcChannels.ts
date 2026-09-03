@@ -15,6 +15,7 @@ export const IPC = {
   commandsGetAllRuntimeStatus: 'commands:getAllRuntimeStatus',
   commandsGetBuffer: 'commands:getBuffer',
   commandsResize: 'commands:resize',
+  commandsWrite: 'commands:write',
 
   dialogSelectDirectory: 'dialog:selectDirectory',
 
