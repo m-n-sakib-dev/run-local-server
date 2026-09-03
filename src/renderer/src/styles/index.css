@@ -127,6 +127,13 @@
   }
 }
 
+/* xterm.css hardcodes `.xterm .xterm-viewport { background-color: #000 }` and never
+   overrides it from the terminal theme, so the terminal would stay black in light
+   mode. One extra class of specificity keeps it on our own token instead. */
+.xterm.terminal .xterm-viewport {
+  background-color: var(--term-bg);
+}
+
 /* Reusable pieces are @utility (not @layer components) so they can be composed
    with @apply — Tailwind v4 only lets you @apply real utilities. */
 

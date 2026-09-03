@@ -2,6 +2,30 @@ type IconProps = { className?: string }
 
 const base = 'h-4 w-4'
 
+/** The app icon, redrawn as SVG so it stays crisp at any size.
+ *  Geometry mirrors build/icon.png — keep the two in sync if either changes. */
+export function Logo({ className = 'h-5 w-5' }: IconProps): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="rls-logo-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a7bff" />
+          <stop offset="1" stopColor="#2f5ede" />
+        </linearGradient>
+      </defs>
+      <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="4.6" fill="url(#rls-logo-gradient)" />
+      <path
+        d="M7.2 8.4 10.1 12l-2.9 3.6M13.2 15.8h4.3"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function PlayIcon({ className = base }: IconProps): React.JSX.Element {
   return (
     <svg viewBox="0 0 16 16" fill="currentColor" className={className} aria-hidden>

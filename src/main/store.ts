@@ -33,7 +33,15 @@ function load(): PersistedState {
       autoLaunchEnabled: Boolean(parsed.autoLaunchEnabled)
     }
   } catch (error) {
-    console.error('[store] unreadable data.json, starting empty:', error)
+    // Keep the unreadable file — the next write would otherwise erase whatever
+    // projects were in it, and a hand-fixable backup beats silent data loss.
+    const backup = `${statePath}.corrupt-${Date.now()}`
+    try {
+      renameSync(statePath, backup)
+      console.error(`[store] unreadable data.json, moved to ${backup}:`, error)
+    } catch (renameError) {
+      console.error('[store] unreadable data.json and could not back it up:', renameError)
+    }
     return { ...EMPTY }
   }
 }

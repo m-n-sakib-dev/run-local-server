@@ -67,7 +67,7 @@ export function CommandPanel({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 bg-sunken">
+      <div className="min-h-0 flex-1 bg-[var(--term-bg)]">
         <TerminalView commandId={command.id} />
       </div>
     </div>

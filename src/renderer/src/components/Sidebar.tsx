@@ -3,7 +3,7 @@ import type { Project } from '@shared/types'
 import { useAppState } from '../context/AppStateContext'
 import { useThemeContext } from '../context/ThemeContext'
 import type { ThemeMode } from '../theme'
-import { PlusIcon } from './icons'
+import { Logo, PlusIcon } from './icons'
 import { StatusDot } from './StatusBadge'
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark']
@@ -21,7 +21,14 @@ export function Sidebar({
 
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-raised">
+      {/* Left of this strip is where macOS puts the traffic lights, so the
+          branding sits just below them. */}
       <div className="drag h-11 shrink-0" />
+
+      <div className="drag flex items-center gap-2 px-3 pb-3">
+        <Logo className="h-[22px] w-[22px] shrink-0" />
+        <span className="text-lg font-semibold">Server Manager</span>
+      </div>
 
       <div className="flex items-center justify-between px-3 pb-2">
         <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">

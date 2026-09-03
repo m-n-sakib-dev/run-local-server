@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ProjectDetail } from './components/ProjectDetail'
 import { ProjectFormModal } from './components/ProjectFormModal'
 import { Sidebar } from './components/Sidebar'
-import { PlusIcon, TerminalIcon } from './components/icons'
+import { Logo, PlusIcon } from './components/icons'
 import { AppStateProvider, useAppState } from './context/AppStateContext'
 import { ThemeProvider } from './context/ThemeContext'
 
@@ -62,7 +62,7 @@ function Welcome({
     <section className="flex flex-1 flex-col">
       <div className="drag h-11 shrink-0" />
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-        <TerminalIcon className="h-10 w-10 text-muted" />
+        <Logo className="h-14 w-14" />
         <div>
           <h1 className="text-[15px] font-semibold">
             {loaded ? 'No projects yet' : 'Loading…'}

@@ -87,5 +87,9 @@ export function TerminalView({ commandId }: { commandId: string }): React.JSX.El
     if (termRef.current) termRef.current.options.theme = readTerminalTheme()
   }, [resolved])
 
-  return <div ref={hostRef} className="h-full w-full overflow-hidden px-3 py-2" />
+  // The padding around xterm has to carry the terminal's own background, or it
+  // reads as a mismatched frame around the terminal in light mode.
+  return (
+    <div ref={hostRef} className="h-full w-full overflow-hidden bg-[var(--term-bg)] px-3 py-2" />
+  )
 }
