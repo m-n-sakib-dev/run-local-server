@@ -2,9 +2,14 @@
   "name": "server-manager",
   "productName": "Server Manager",
   "version": "0.1.0",
-  "description": "Desktop manager for local dev servers — save project commands once, start/stop/restart them with live terminal output",
+  "description": "Desktop manager for local dev servers \u2014 save project commands once, start/stop/restart them with live terminal output",
   "main": "./out/main/index.js",
   "author": "Nazmul Sakib",
+  "homepage": "https://github.com/m-n-sakib-dev/run-local-server",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/m-n-sakib-dev/run-local-server.git"
+  },
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",
@@ -14,7 +19,9 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "postinstall": "electron-builder install-app-deps",
-    "dist": "npm run build && electron-builder --mac"
+    "dist": "npm run build && electron-builder --mac",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
     "node-pty": "^1.1.0"

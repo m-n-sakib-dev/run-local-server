@@ -34,11 +34,39 @@ start/stop/restart button and its own terminal.
 npm install     # also rebuilds node-pty against Electron's ABI
 npm run dev     # hot-reloading dev build
 npm run typecheck
-npm run dist    # builds "dist/Server Manager-<version>-arm64.dmg"
+npm run dist:mac    # builds "dist/Server Manager-<version>-arm64.dmg"
+npm run dist:linux  # builds "dist/server-manager-<version>-amd64.deb" + an AppImage (run on Linux)
 ```
 
-Requires Xcode Command Line Tools — `node-pty` is a native module and is compiled
-on install.
+`node-pty` is a native module compiled on install, so each platform must be built
+on that platform. macOS needs the Xcode Command Line Tools; Linux (Debian/Ubuntu)
+needs `sudo apt install build-essential python3`.
+
+### Building on Linux
+
+```bash
+git clone https://github.com/m-n-sakib-dev/run-local-server.git
+cd run-local-server
+npm ci
+npm run dist:linux
+sudo apt install ./dist/server-manager-*-amd64.deb   # then launch "Server Manager"
+```
+
+Commands run in your login shell (`$SHELL`, bash or zsh). "Launch at login" writes
+`~/.config/autostart/server-manager.desktop`. On GNOME the tray icon needs the
+AppIndicator extension; without it, closing the window hides the app — launch it
+again to bring the window back.
+
+## Releasing
+
+Bump `version` in `package.json`, then push a tag:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+`.github/workflows/release.yml` builds the DMG on a macOS runner and the .deb /
+AppImage on an Ubuntu runner, then attaches all of them to a GitHub release.
 
 ## Sharing it with someone else
 

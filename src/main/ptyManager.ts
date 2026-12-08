@@ -10,6 +10,14 @@ import type {
 import { getCommand, resolveCwd, snapshot } from './store'
 import { getMainWindow } from './window'
 
+/** The user's own login shell when it's one that understands `-ilc` the way
+ *  zsh/bash do; otherwise the platform default (zsh on macOS, bash on Linux). */
+function userShell(): string {
+  const shell = process.env.SHELL
+  if (shell && /\/(zsh|bash)$/.test(shell) && existsSync(shell)) return shell
+  return process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash'
+}
+
 interface Session {
   pty: pty.IPty
   status: CommandRuntimeStatus
@@ -116,7 +124,7 @@ export function start(commandId: string): CommandRuntimeState {
     // `-ilc` matters: a GUI app (Finder launch or login item) inherits none of the
     // shell PATH, so without an interactive login shell sourcing .zshrc/.zprofile,
     // nvm/Homebrew/volta installs of node & npm are simply not found.
-    child = pty.spawn('/bin/zsh', ['-ilc', command.command], {
+    child = pty.spawn(userShell(), ['-ilc', command.command], {
       name: 'xterm-256color',
       cwd,
       cols,

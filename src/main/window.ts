@@ -25,7 +25,8 @@ export function createMainWindow(options: { show?: boolean } = {}): BrowserWindo
     minWidth: 900,
     minHeight: 560,
     show: false,
-    titleBarStyle: 'hiddenInset',
+    // Linux keeps its native frame: 'hiddenInset' would leave it with no window controls.
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
     backgroundColor: nativeTheme.shouldUseDarkColors ? BACKGROUND.dark : BACKGROUND.light,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

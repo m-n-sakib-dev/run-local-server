@@ -12,6 +12,15 @@ files:
 asarUnpack:
   - '**/node_modules/node-pty/**'
 
+# The Linux tray uses the colour logo (macOS uses an embedded template image).
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+
+# CI builds attach files to the GitHub release itself; never let electron-builder
+# try to publish on its own.
+publish: null
+
 mac:
   target:
     - dmg
@@ -24,3 +33,20 @@ mac:
   # prompt. Ad-hoc still isn't notarised: recipients approve it once under
   # System Settings → Privacy & Security → Open Anyway.
   identity: '-'
+
+linux:
+  target:
+    - deb
+    - AppImage
+  category: Development
+  icon: build/icon.png
+  # No spaces: this becomes /usr/bin/server-manager and the .deb package name.
+  executableName: server-manager
+  maintainer: Nazmul Sakib <m-n-sakib-dev@users.noreply.github.com>
+  synopsis: Start/stop local dev servers with live terminal output
+  artifactName: ${name}-${version}-${arch}.${ext}
+
+deb:
+  # Tray support on GNOME; harmless elsewhere.
+  recommends:
+    - libayatana-appindicator3-1

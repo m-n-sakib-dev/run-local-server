@@ -62,7 +62,7 @@ export function CommandFormModal({
             spellCheck={false}
             onChange={(event) => setCommandText(event.target.value)}
           />
-          <p className="mt-1 text-muted">Runs in zsh, exactly as you would type it.</p>
+          <p className="mt-1 text-muted">Runs in your login shell (zsh/bash), exactly as you would type it.</p>
         </div>
 
         <div>
