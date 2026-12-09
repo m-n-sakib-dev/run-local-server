@@ -22,7 +22,12 @@ export const IPC = {
   settingsGetAutoLaunch: 'settings:getAutoLaunch',
   settingsSetAutoLaunch: 'settings:setAutoLaunch',
 
+  updatesGetState: 'updates:getState',
+  updatesCheck: 'updates:check',
+  updatesInstall: 'updates:install',
+
   // Push channels (main -> renderer)
   ptyData: 'pty:data',
-  commandsStatusChanged: 'commands:statusChanged'
+  commandsStatusChanged: 'commands:statusChanged',
+  updatesStateChanged: 'updates:stateChanged'
 } as const

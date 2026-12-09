@@ -28,6 +28,14 @@ export function CommandPanel({
           <div className="flex items-center gap-2">
             <span className="font-medium">{command.name}</span>
             <StatusBadge status={state.status} pid={state.pid} />
+            {command.autoStart && (
+              <span
+                className="rounded border border-border px-1.5 text-[11px] text-muted"
+                title="Starts automatically when Server Manager opens"
+              >
+                auto-start
+              </span>
+            )}
           </div>
           <p className="mt-0.5 truncate font-mono text-muted">{command.command}</p>
         </div>

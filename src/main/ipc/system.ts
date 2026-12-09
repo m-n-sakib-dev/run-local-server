@@ -1,6 +1,7 @@
 import { dialog, ipcMain } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import { setAutoLaunch, syncAutoLaunchFromOs } from '../autoLaunch'
+import { checkForUpdates, getUpdateState, installUpdate } from '../updater'
 import { getMainWindow } from '../window'
 
 export function registerSystemIpc(): void {
@@ -17,4 +18,8 @@ export function registerSystemIpc(): void {
   ipcMain.handle(IPC.settingsSetAutoLaunch, (_event, enabled: boolean): boolean =>
     setAutoLaunch(enabled)
   )
+
+  ipcMain.handle(IPC.updatesGetState, () => getUpdateState())
+  ipcMain.handle(IPC.updatesCheck, () => checkForUpdates())
+  ipcMain.handle(IPC.updatesInstall, () => installUpdate())
 }

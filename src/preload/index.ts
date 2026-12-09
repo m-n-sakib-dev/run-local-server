@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import type { RendererApi } from '@shared/api'
-import type { CommandRuntimeState, PtyDataPayload } from '@shared/types'
+import type { CommandRuntimeState, PtyDataPayload, UpdateState } from '@shared/types'
 
 // Every mounted terminal registers its own pty:data listener, so the default
 // cap of 10 would start printing MaxListeners warnings at ~10 commands.
@@ -34,6 +34,19 @@ const api: RendererApi = {
   settings: {
     getAutoLaunch: () => ipcRenderer.invoke(IPC.settingsGetAutoLaunch),
     setAutoLaunch: (enabled) => ipcRenderer.invoke(IPC.settingsSetAutoLaunch, enabled)
+  },
+
+  updates: {
+    getState: () => ipcRenderer.invoke(IPC.updatesGetState),
+    check: () => ipcRenderer.invoke(IPC.updatesCheck),
+    install: () => ipcRenderer.invoke(IPC.updatesInstall),
+    onStateChanged(cb) {
+      const listener = (_event: IpcRendererEvent, state: UpdateState): void => cb(state)
+      ipcRenderer.on(IPC.updatesStateChanged, listener)
+      return () => {
+        ipcRenderer.off(IPC.updatesStateChanged, listener)
+      }
+    }
   },
 
   onPtyData(commandId, cb) {

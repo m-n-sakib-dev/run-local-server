@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Project } from '@shared/types'
 import { useAppState } from '../context/AppStateContext'
-import { useThemeContext } from '../context/ThemeContext'
-import type { ThemeMode } from '../theme'
-import { Logo, PlusIcon } from './icons'
+import { useUpdates } from '../hooks/useUpdates'
+import { GearIcon, Logo, PlusIcon } from './icons'
+import { SettingsModal } from './SettingsModal'
 import { StatusDot } from './StatusBadge'
-
-const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark']
 
 export function Sidebar({
   selectedId,
@@ -95,42 +93,26 @@ function ProjectRow({
 }
 
 function SidebarFooter(): React.JSX.Element {
-  const { mode, setMode } = useThemeContext()
-  const [autoLaunch, setAutoLaunch] = useState(false)
-
-  useEffect(() => {
-    void window.api.settings.getAutoLaunch().then(setAutoLaunch)
-  }, [])
-
-  const toggleAutoLaunch = async (): Promise<void> => {
-    setAutoLaunch(await window.api.settings.setAutoLaunch(!autoLaunch))
-  }
+  const [open, setOpen] = useState(false)
+  const updates = useUpdates()
+  const updateReady = updates?.status.kind === 'available'
 
   return (
-    <div className="space-y-3 border-t border-border px-3 py-3">
-      <label className="flex cursor-pointer items-center justify-between gap-2">
-        <span className="text-muted">Launch at login</span>
-        <input
-          type="checkbox"
-          className="accent-[var(--accent)]"
-          checked={autoLaunch}
-          onChange={() => void toggleAutoLaunch()}
-        />
-      </label>
-
-      <div className="flex gap-0.5 rounded-md border border-border p-0.5">
-        {THEME_MODES.map((m) => (
-          <button
-            key={m}
-            onClick={() => setMode(m)}
-            className={`flex-1 rounded px-2 py-1 capitalize transition-colors ${
-              mode === m ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-hover hover:text-fg'
-            }`}
-          >
-            {m}
-          </button>
-        ))}
-      </div>
+    <div className="border-t border-border px-2 py-2">
+      <button
+        onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+      >
+        <GearIcon />
+        <span className="flex-1 text-left">Settings</span>
+        {updateReady && (
+          <span className="flex items-center gap-1.5 text-[11px] text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            Update
+          </span>
+        )}
+      </button>
+      {open && <SettingsModal onClose={() => setOpen(false)} />}
     </div>
   )
 }

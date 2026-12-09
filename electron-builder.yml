@@ -26,6 +26,8 @@ mac:
     - dmg
     - zip
   category: public.app-category.developer-tools
+  # No spaces (GitHub turns them into dots). The in-app updater downloads the .zip.
+  artifactName: Server-Manager-${version}-${arch}.${ext}
   icon: build/icon.png
   # No Apple Developer ID, so sign ad-hoc ("-") rather than not at all. An
   # unsigned bundle has unsealed resources, which makes macOS report the app as

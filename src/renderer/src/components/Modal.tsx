@@ -3,10 +3,13 @@ import { useEffect, type ReactNode } from 'react'
 export function Modal({
   title,
   onClose,
+  wide = false,
   children
 }: {
   title: string
   onClose: () => void
+  /** For content-heavy dialogs such as Settings. */
+  wide?: boolean
   children: ReactNode
 }): React.JSX.Element {
   useEffect(() => {
@@ -23,11 +26,11 @@ export function Modal({
       onMouseDown={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-border bg-raised shadow-[var(--shadow-panel)]"
+        className={`w-full ${wide ? 'max-w-xl' : 'max-w-md'} rounded-xl border border-border bg-raised shadow-[var(--shadow-panel)]`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h2 className="border-b border-border px-5 py-3 font-semibold">{title}</h2>
-        <div className="px-5 py-4">{children}</div>
+        <div className="max-h-[75vh] overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>
   )

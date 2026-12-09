@@ -7,6 +7,7 @@ import { registerSystemIpc } from './ipc/system'
 import * as ptyManager from './ptyManager'
 import { initStore } from './store'
 import { createTray } from './tray'
+import { checkInBackgroundOnLaunch } from './updater'
 import { createMainWindow, markQuitting, showMainWindow } from './window'
 
 // Two copies would fight over the same data.json and spawn duplicate servers.
@@ -33,6 +34,7 @@ if (!app.requestSingleInstanceLock()) {
     createTray()
     createMainWindow({ show: !wasOpenedAtLogin() })
     ptyManager.startAutoStartCommands()
+    checkInBackgroundOnLaunch()
 
     app.on('activate', () => showMainWindow())
   })

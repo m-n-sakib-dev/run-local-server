@@ -1,8 +1,8 @@
 {
   "name": "server-manager",
   "productName": "Server Manager",
-  "version": "0.1.0",
-  "description": "Desktop manager for local dev servers \u2014 save project commands once, start/stop/restart them with live terminal output",
+  "version": "0.2.0",
+  "description": "Desktop manager for local dev servers — save project commands once, start/stop/restart them with live terminal output",
   "main": "./out/main/index.js",
   "author": "Nazmul Sakib",
   "homepage": "https://github.com/m-n-sakib-dev/run-local-server",

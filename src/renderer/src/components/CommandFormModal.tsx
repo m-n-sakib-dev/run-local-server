@@ -62,7 +62,9 @@ export function CommandFormModal({
             spellCheck={false}
             onChange={(event) => setCommandText(event.target.value)}
           />
-          <p className="mt-1 text-muted">Runs in your login shell (zsh/bash), exactly as you would type it.</p>
+          <p className="mt-1 text-muted">
+            Runs in your login shell (zsh/bash), exactly as you would type it.
+          </p>
         </div>
 
         <div>
@@ -74,14 +76,20 @@ export function CommandFormModal({
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2">
+        <label className="flex cursor-pointer items-start gap-2">
           <input
             type="checkbox"
-            className="accent-[var(--accent)]"
+            className="mt-0.5 accent-[var(--accent)]"
             checked={autoStart}
             onChange={(event) => setAutoStart(event.target.checked)}
           />
-          <span>Start automatically when the app launches</span>
+          <span>
+            Start automatically
+            <span className="block text-muted">
+              Runs whenever Server Manager opens — at login too, if Launch at login is on in
+              Settings.
+            </span>
+          </span>
         </label>
 
         <div className="flex justify-end gap-2 pt-1">

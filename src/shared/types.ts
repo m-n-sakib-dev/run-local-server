@@ -63,3 +63,22 @@ export interface PtyBuffer {
   text: string
   seq: number
 }
+
+/** Where the in-app updater is. Pushed main -> renderer on every change. */
+export type UpdateStatus =
+  | { kind: 'idle' }
+  | { kind: 'checking' }
+  | { kind: 'up-to-date'; checkedAt: number }
+  | { kind: 'available'; version: string; notes: string }
+  | { kind: 'downloading'; version: string; percent: number }
+  | { kind: 'installing'; version: string }
+  | { kind: 'error'; message: string }
+
+export interface UpdateState {
+  currentVersion: string
+  /** False when this copy can't replace itself (dev build, run from the DMG, …). */
+  canInstall: boolean
+  /** Why canInstall is false, in words the user can act on. */
+  cannotInstallReason?: string
+  status: UpdateStatus
+}

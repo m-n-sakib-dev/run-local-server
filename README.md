@@ -34,7 +34,7 @@ start/stop/restart button and its own terminal.
 npm install     # also rebuilds node-pty against Electron's ABI
 npm run dev     # hot-reloading dev build
 npm run typecheck
-npm run dist:mac    # builds "dist/Server Manager-<version>-arm64.dmg"
+npm run dist:mac    # builds "dist/Server-Manager-<version>-arm64.dmg" (+ .zip for the updater)
 npm run dist:linux  # builds "dist/server-manager-<version>-amd64.deb" + an AppImage (run on Linux)
 ```
 
@@ -57,6 +57,27 @@ Commands run in your login shell (`$SHELL`, bash or zsh). "Launch at login" writ
 AppIndicator extension; without it, closing the window hides the app — launch it
 again to bring the window back.
 
+## Updating
+
+Settings → Updates checks the latest GitHub release (also quietly, 10 s after
+launch — the Settings button shows a dot when one is waiting). **Update now**
+downloads it, replaces the app and restarts it; projects and commands are kept.
+
+- **macOS:** downloads the `.zip`, and after quitting a small script swaps
+  `/Applications/Server Manager.app` and reopens it. Ad-hoc signing rules out
+  Squirrel/electron-updater, which demand a Developer ID. The app must live
+  somewhere writable (Applications), not run from the DMG.
+- **Linux .deb:** downloads the new `.deb` and installs it with `pkexec dpkg -i`
+  (a password prompt), then relaunches.
+- **AppImage:** downloads the new file beside the old one and swaps it in.
+
+To try the flow against the current release, launch an installed build pretending
+to be older:
+
+```bash
+SERVER_MANAGER_PRETEND_VERSION=0.0.1 "/Applications/Server Manager.app/Contents/MacOS/Server Manager"
+```
+
 ## Releasing
 
 Bump `version` in `package.json`, then push a tag:
@@ -74,7 +95,7 @@ The build is **ad-hoc signed, not notarised** — there's no Apple Developer ID
 behind it. It runs fine, but macOS treats it as coming from an unidentified
 developer, so the recipient has to approve it once.
 
-**Sending the app** (`dist/Server Manager-<version>-arm64.dmg`, ~128 MB — too big
+**Sending the app** (`dist/Server-Manager-<version>-arm64.dmg`, ~128 MB — too big
 for most chat apps, so use Drive/WeTransfer/a GitHub release):
 
 1. Open the DMG, drag **Server Manager** to Applications.

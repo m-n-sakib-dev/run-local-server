@@ -4,7 +4,8 @@ import type {
   CommandRuntimeState,
   Project,
   ProjectInput,
-  PtyBuffer
+  PtyBuffer,
+  UpdateState
 } from './types'
 
 /** Definitions are tiny, so every mutation just hands back the full snapshot. */
@@ -43,6 +44,15 @@ export interface RendererApi {
   settings: {
     getAutoLaunch(): Promise<boolean>
     setAutoLaunch(enabled: boolean): Promise<boolean>
+  }
+
+  updates: {
+    getState(): Promise<UpdateState>
+    /** Asks GitHub for the latest release. Resolves with the resulting state. */
+    check(): Promise<UpdateState>
+    /** Downloads the available update, swaps it in and relaunches the app. */
+    install(): Promise<void>
+    onStateChanged(cb: (state: UpdateState) => void): () => void
   }
 
   /** Subscribes to one command's pty output. Returns an unsubscribe function.
