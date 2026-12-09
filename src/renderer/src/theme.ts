@@ -1,4 +1,6 @@
-export type ThemeMode = 'system' | 'light' | 'dark'
+import type { ThemeMode } from '@shared/types'
+
+export type { ThemeMode }
 
 const STORAGE_KEY = 'rls.theme'
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
@@ -18,6 +20,12 @@ export function applyThemeMode(mode: ThemeMode): 'light' | 'dark' {
   const resolved = resolveTheme(mode)
   document.documentElement.setAttribute('data-theme', resolved)
   localStorage.setItem(STORAGE_KEY, mode)
+  // Title-bar colours come from the same tokens as everything else.
+  const style = getComputedStyle(document.documentElement)
+  window.api.setTheme(mode, {
+    color: style.getPropertyValue('--surface').trim(),
+    symbolColor: style.getPropertyValue('--text').trim()
+  })
   return resolved
 }
 

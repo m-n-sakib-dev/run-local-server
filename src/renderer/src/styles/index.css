@@ -137,7 +137,14 @@
 /* Reusable pieces are @utility (not @layer components) so they can be composed
    with @apply — Tailwind v4 only lets you @apply real utilities. */
 
-/* macOS hiddenInset titlebar: these mark which regions drag the window. */
+/* Linux draws min/max/close as an overlay in the top-right corner. Top-row
+   content on the right gets padded clear of it; the titlebar-area env() values
+   describe the space the overlay leaves free. */
+[data-platform='linux'] .titlebar-inset-right {
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 1rem);
+}
+
+/* Hidden title bar (macOS and Linux): these mark which regions drag the window. */
 @utility drag {
   -webkit-app-region: drag;
 }

@@ -64,6 +64,14 @@ export interface PtyBuffer {
   seq: number
 }
 
+export type ThemeMode = 'system' | 'light' | 'dark'
+
+/** Colours for the Linux window-controls overlay, read from the CSS tokens. */
+export interface TitleBarColors {
+  color: string
+  symbolColor: string
+}
+
 /** Where the in-app updater is. Pushed main -> renderer on every change. */
 export type UpdateStatus =
   | { kind: 'idle' }

@@ -41,7 +41,9 @@ linux:
     - deb
     - AppImage
   category: Development
-  icon: build/icon.png
+  # A folder of NxN.png files: GNOME's hicolor theme ignores anything over 512px,
+  # so a lone 1024px icon shows up as a generic placeholder in the app grid.
+  icon: build/icons
   # No spaces: this becomes /usr/bin/server-manager and the .deb package name.
   executableName: server-manager
   maintainer: Nazmul Sakib <m-n-sakib-dev@users.noreply.github.com>

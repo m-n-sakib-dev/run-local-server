@@ -2,7 +2,8 @@ import { dialog, ipcMain } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import { setAutoLaunch, syncAutoLaunchFromOs } from '../autoLaunch'
 import { checkForUpdates, getUpdateState, installUpdate } from '../updater'
-import { getMainWindow } from '../window'
+import type { ThemeMode, TitleBarColors } from '@shared/types'
+import { applyTheme, getMainWindow } from '../window'
 
 export function registerSystemIpc(): void {
   ipcMain.handle(IPC.dialogSelectDirectory, async (): Promise<string | null> => {
@@ -17,6 +18,10 @@ export function registerSystemIpc(): void {
 
   ipcMain.handle(IPC.settingsSetAutoLaunch, (_event, enabled: boolean): boolean =>
     setAutoLaunch(enabled)
+  )
+
+  ipcMain.on(IPC.windowSetTheme, (_event, mode: ThemeMode, titleBar: TitleBarColors) =>
+    applyTheme(mode, titleBar)
   )
 
   ipcMain.handle(IPC.updatesGetState, () => getUpdateState())

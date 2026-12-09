@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Project } from '@shared/types'
 import { useAppState } from '../context/AppStateContext'
 import { useUpdates } from '../hooks/useUpdates'
@@ -16,9 +16,20 @@ export function Sidebar({
   onAddProject: () => void
 }): React.JSX.Element {
   const { projects, commandsOf, statusOf } = useAppState()
+  const { width, startResize, resetWidth } = useResizableWidth()
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-raised">
+    <aside
+      className="relative flex shrink-0 flex-col border-r border-border bg-raised"
+      style={{ width }}
+    >
+      {/* Drag the right edge to resize; double-click to reset. */}
+      <div
+        className="no-drag absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize transition-colors hover:bg-accent/30"
+        onPointerDown={startResize}
+        onDoubleClick={resetWidth}
+        title="Drag to resize"
+      />
       {/* Left of this strip is where macOS puts the traffic lights, so the
           branding sits just below them. */}
       <div className="drag h-11 shrink-0" />
@@ -59,6 +70,56 @@ export function Sidebar({
       <SidebarFooter />
     </aside>
   )
+}
+
+const WIDTH_KEY = 'rls.sidebarWidth'
+const DEFAULT_WIDTH = 260
+const MIN_WIDTH = 200
+const MAX_WIDTH = 520
+
+const clampWidth = (value: number): number => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value))
+
+/** Sidebar width that the user can drag, remembered between launches. */
+function useResizableWidth(): {
+  width: number
+  startResize: (event: React.PointerEvent) => void
+  resetWidth: () => void
+} {
+  const [width, setWidth] = useState(() => {
+    const stored = Number(localStorage.getItem(WIDTH_KEY))
+    return stored ? clampWidth(stored) : DEFAULT_WIDTH
+  })
+  const drag = useRef<{ startX: number; startWidth: number } | null>(null)
+
+  useEffect(() => {
+    localStorage.setItem(WIDTH_KEY, String(width))
+  }, [width])
+
+  const startResize = useCallback(
+    (event: React.PointerEvent) => {
+      event.preventDefault()
+      drag.current = { startX: event.clientX, startWidth: width }
+      document.body.style.cursor = 'col-resize'
+      document.body.style.userSelect = 'none'
+
+      const onMove = (move: PointerEvent): void => {
+        if (!drag.current) return
+        setWidth(clampWidth(drag.current.startWidth + move.clientX - drag.current.startX))
+      }
+      const onUp = (): void => {
+        drag.current = null
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerup', onUp)
+      }
+      window.addEventListener('pointermove', onMove)
+      window.addEventListener('pointerup', onUp)
+    },
+    [width]
+  )
+
+  return { width, startResize, resetWidth: () => setWidth(DEFAULT_WIDTH) }
 }
 
 function ProjectRow({

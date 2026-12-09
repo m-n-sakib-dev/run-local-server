@@ -1,5 +1,6 @@
 import { join } from 'node:path'
-import { BrowserWindow, nativeTheme, shell } from 'electron'
+import { app, BrowserWindow, nativeTheme, shell } from 'electron'
+import type { ThemeMode, TitleBarColors } from '@shared/types'
 
 let mainWindow: BrowserWindow | null = null
 let quitting = false
@@ -7,6 +8,45 @@ let quitting = false
 /** Matches --surface in src/renderer/src/styles/index.css, so the window doesn't
  *  flash a mismatched colour before the renderer paints. */
 const BACKGROUND = { light: '#f6f7f9', dark: '#101216' }
+/** Matches --text, for the Linux window-control glyphs until the renderer reports in. */
+const FOREGROUND = { light: '#1b1e24', dark: '#e6e9ef' }
+
+const isMac = process.platform === 'darwin'
+const isLinux = process.platform === 'linux'
+/** Same height as the renderer's top drag strip (h-11). */
+const TITLE_BAR_HEIGHT = 44
+
+/** Native chrome differs per OS:
+ *  macOS  hidden title bar with the traffic lights inset over our own UI.
+ *  Linux  hidden title bar too (GNOME paints its own one white regardless of the
+ *         app theme), with min/max/close drawn as an overlay in our colours.
+ *         The menu bar goes with it — nothing in the app needs File/Edit/View. */
+function chromeOptions(): Electron.BrowserWindowConstructorOptions {
+  if (isMac) return { titleBarStyle: 'hiddenInset' }
+  if (!isLinux) return {}
+  const dark = nativeTheme.shouldUseDarkColors
+  return {
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: dark ? BACKGROUND.dark : BACKGROUND.light,
+      symbolColor: dark ? FOREGROUND.dark : FOREGROUND.light,
+      height: TITLE_BAR_HEIGHT
+    },
+    autoHideMenuBar: true,
+    icon: app.isPackaged
+      ? join(process.resourcesPath, 'icon.png')
+      : join(__dirname, '../../build/icon.png')
+  }
+}
+
+/** Renderer theme changes: native dialogs/menus follow via themeSource, and on
+ *  Linux the window-controls overlay is recoloured to sit flush with the UI. */
+export function applyTheme(mode: ThemeMode, titleBar: TitleBarColors): void {
+  nativeTheme.themeSource = mode
+  if (isLinux && mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setTitleBarOverlay({ ...titleBar, height: TITLE_BAR_HEIGHT })
+  }
+}
 
 /** Set on before-quit so the close handler stops intercepting. */
 export function markQuitting(): void {
@@ -25,8 +65,7 @@ export function createMainWindow(options: { show?: boolean } = {}): BrowserWindo
     minWidth: 900,
     minHeight: 560,
     show: false,
-    // Linux keeps its native frame: 'hiddenInset' would leave it with no window controls.
-    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : {}),
+    ...chromeOptions(),
     backgroundColor: nativeTheme.shouldUseDarkColors ? BACKGROUND.dark : BACKGROUND.light,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -38,6 +77,8 @@ export function createMainWindow(options: { show?: boolean } = {}): BrowserWindo
 
   // When launched at login we still load the renderer (so autoStart output is
   // captured) but never surface the window.
+  if (isLinux) mainWindow.removeMenu()
+
   mainWindow.on('ready-to-show', () => {
     if (shouldShow) mainWindow?.show()
   })

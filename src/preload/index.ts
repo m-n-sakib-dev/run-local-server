@@ -31,6 +31,9 @@ const api: RendererApi = {
 
   selectDirectory: () => ipcRenderer.invoke(IPC.dialogSelectDirectory),
 
+  platform: process.platform,
+  setTheme: (mode, titleBar) => ipcRenderer.send(IPC.windowSetTheme, mode, titleBar),
+
   settings: {
     getAutoLaunch: () => ipcRenderer.invoke(IPC.settingsGetAutoLaunch),
     setAutoLaunch: (enabled) => ipcRenderer.invoke(IPC.settingsSetAutoLaunch, enabled)

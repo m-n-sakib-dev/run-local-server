@@ -5,6 +5,8 @@ import type {
   Project,
   ProjectInput,
   PtyBuffer,
+  ThemeMode,
+  TitleBarColors,
   UpdateState
 } from './types'
 
@@ -40,6 +42,11 @@ export interface RendererApi {
   }
 
   selectDirectory(): Promise<string | null>
+
+  /** The OS this runs on — macOS and Linux draw the title bar differently. */
+  platform: NodeJS.Platform
+  /** Tells main the theme changed, so native chrome (title bar, dialogs) matches. */
+  setTheme(mode: ThemeMode, titleBar: TitleBarColors): void
 
   settings: {
     getAutoLaunch(): Promise<boolean>

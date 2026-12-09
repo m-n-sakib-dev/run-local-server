@@ -36,7 +36,7 @@ export function ProjectDetail({ project }: { project: Project }): React.JSX.Elem
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
-      <header className="drag flex items-center gap-3 border-b border-border px-5 pt-3 pb-3">
+      <header className="drag titlebar-inset-right flex items-center gap-3 border-b border-border px-5 pt-3 pb-3">
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-semibold">{project.name}</h1>
           {project.cwd && (

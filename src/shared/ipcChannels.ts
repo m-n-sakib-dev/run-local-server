@@ -18,6 +18,8 @@ export const IPC = {
   commandsWrite: 'commands:write',
 
   dialogSelectDirectory: 'dialog:selectDirectory',
+  /** Renderer -> main: theme changed, so native chrome (title bar, dialogs) follows. */
+  windowSetTheme: 'window:setTheme',
 
   settingsGetAutoLaunch: 'settings:getAutoLaunch',
   settingsSetAutoLaunch: 'settings:setAutoLaunch',
