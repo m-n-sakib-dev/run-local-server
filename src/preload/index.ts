@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC } from '@shared/ipcChannels'
-import type { RendererApi } from '@shared/api'
+import type { AppSnapshot, RendererApi } from '@shared/api'
 import type { CommandRuntimeState, PtyDataPayload, UpdateState } from '@shared/types'
 
 // Every mounted terminal registers its own pty:data listener, so the default
@@ -40,6 +40,13 @@ const api: RendererApi = {
     setAutoLaunch: (enabled) => ipcRenderer.invoke(IPC.settingsSetAutoLaunch, enabled)
   },
 
+  remoteAccess: {
+    getState: () => ipcRenderer.invoke(IPC.remoteGetState),
+    setEnabled: (enabled) => ipcRenderer.invoke(IPC.remoteSetEnabled, enabled),
+    setCredentials: (username, password) =>
+      ipcRenderer.invoke(IPC.remoteSetCredentials, username, password)
+  },
+
   updates: {
     getState: () => ipcRenderer.invoke(IPC.updatesGetState),
     check: () => ipcRenderer.invoke(IPC.updatesCheck),
@@ -63,6 +70,16 @@ const api: RendererApi = {
       ipcRenderer.off(IPC.ptyData, listener)
     }
   },
+
+  onStateChanged(cb) {
+    const listener = (_event: IpcRendererEvent, snapshot: AppSnapshot): void => cb(snapshot)
+    ipcRenderer.on(IPC.stateChanged, listener)
+    return () => {
+      ipcRenderer.off(IPC.stateChanged, listener)
+    }
+  },
+
+  onConnectionChanged: () => () => {},
 
   onStatusChanged(cb) {
     const listener = (_event: IpcRendererEvent, state: CommandRuntimeState): void => cb(state)

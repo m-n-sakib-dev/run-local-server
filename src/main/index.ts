@@ -5,6 +5,7 @@ import { registerCommandIpc } from './ipc/commands'
 import { registerProjectIpc } from './ipc/projects'
 import { registerSystemIpc } from './ipc/system'
 import * as ptyManager from './ptyManager'
+import { startRemoteAccess } from './remoteServer'
 import { initStore } from './store'
 import { createTray } from './tray'
 import { checkInBackgroundOnLaunch } from './updater'
@@ -34,6 +35,7 @@ if (!app.requestSingleInstanceLock()) {
     createTray()
     createMainWindow({ show: !wasOpenedAtLogin() })
     ptyManager.startAutoStartCommands()
+    startRemoteAccess()
     checkInBackgroundOnLaunch()
 
     app.on('activate', () => showMainWindow())

@@ -1,27 +1,27 @@
-import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import type { AppSnapshot } from '@shared/api'
 import type { ProjectInput } from '@shared/types'
 import * as ptyManager from '../ptyManager'
 import * as store from '../store'
+import { handle } from './router'
 
 export function registerProjectIpc(): void {
-  ipcMain.handle(IPC.stateLoad, (): AppSnapshot => store.snapshot())
+  handle(IPC.stateLoad, (): AppSnapshot => store.snapshot())
 
-  ipcMain.handle(IPC.projectsCreate, (_event, input: ProjectInput): AppSnapshot => {
+  handle(IPC.projectsCreate, (input: ProjectInput): AppSnapshot => {
     store.createProject(input)
     return store.snapshot()
   })
 
-  ipcMain.handle(
+  handle(
     IPC.projectsUpdate,
-    (_event, id: string, patch: Partial<ProjectInput>): AppSnapshot => {
+    (id: string, patch: Partial<ProjectInput>): AppSnapshot => {
       store.updateProject(id, patch)
       return store.snapshot()
     }
   )
 
-  ipcMain.handle(IPC.projectsDelete, async (_event, id: string): Promise<AppSnapshot> => {
+  handle(IPC.projectsDelete, async (id: string): Promise<AppSnapshot> => {
     // Never orphan a dev server just because its project row disappeared.
     for (const command of store.getCommandsForProject(id)) {
       await ptyManager.stop(command.id)

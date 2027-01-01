@@ -157,3 +157,16 @@ export function GearIcon({ className = base }: IconProps): React.JSX.Element {
     </svg>
   )
 }
+
+export function MenuIcon({ className = base }: IconProps): React.JSX.Element {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden>
+      <path
+        d="M2.5 4h11M2.5 8h11M2.5 12h11"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}

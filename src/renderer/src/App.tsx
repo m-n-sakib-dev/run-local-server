@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ConnectionBanner } from './components/ConnectionBanner'
+import { MenuButton } from './components/MenuButton'
 import { ProjectDetail } from './components/ProjectDetail'
 import { ProjectFormModal } from './components/ProjectFormModal'
 import { Sidebar } from './components/Sidebar'
@@ -20,6 +22,8 @@ function Shell(): React.JSX.Element {
   const { projects, loaded } = useAppState()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [addingProject, setAddingProject] = useState(false)
+  // Phone only: the sidebar is a drawer there.
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // Keep a valid project selected as they're added or deleted.
   useEffect(() => {
@@ -36,31 +40,45 @@ function Shell(): React.JSX.Element {
     <div className="flex h-full bg-surface text-fg">
       <Sidebar
         selectedId={selectedId}
-        onSelect={setSelectedId}
+        onSelect={(id) => {
+          setSelectedId(id)
+          setMenuOpen(false)
+        }}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
         onAddProject={() => setAddingProject(true)}
       />
 
       {selected ? (
-        <ProjectDetail key={selected.id} project={selected} />
+        <ProjectDetail key={selected.id} project={selected} onOpenMenu={() => setMenuOpen(true)} />
       ) : (
-        <Welcome loaded={loaded} onAdd={() => setAddingProject(true)} />
+        <Welcome
+          loaded={loaded}
+          onAdd={() => setAddingProject(true)}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
       )}
 
       {addingProject && <ProjectFormModal onClose={() => setAddingProject(false)} />}
+      <ConnectionBanner />
     </div>
   )
 }
 
 function Welcome({
   loaded,
-  onAdd
+  onAdd,
+  onOpenMenu
 }: {
   loaded: boolean
   onAdd: () => void
+  onOpenMenu: () => void
 }): React.JSX.Element {
   return (
     <section className="flex flex-1 flex-col">
-      <div className="drag h-11 shrink-0" />
+      <div className="drag h-11 shrink-0 web:px-2 web:pt-2">
+        <MenuButton onClick={onOpenMenu} />
+      </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
         <Logo className="h-14 w-14" />
         <div>

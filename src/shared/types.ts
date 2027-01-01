@@ -49,6 +49,28 @@ export interface PersistedState {
   projects: Project[]
   commands: Command[]
   autoLaunchEnabled: boolean
+  /** Serve the UI to other devices on the user's Tailscale network. */
+  remoteAccessEnabled: boolean
+  remoteCredentials?: RemoteCredentials
+}
+
+/** Login for phone access. The password itself is never stored. */
+export interface RemoteCredentials {
+  username: string
+  salt: string
+  hash: string
+  /** Signs login tokens; replaced whenever the login changes. */
+  secret: string
+}
+
+export interface RemoteAccessState {
+  enabled: boolean
+  /** Null until a login has been set, which has to happen before turning it on. */
+  username: string | null
+  /** Address to open on the phone; null while off or Tailscale isn't connected. */
+  url: string | null
+  error?: string
+  connectedClients: number
 }
 
 export interface PtyDataPayload {

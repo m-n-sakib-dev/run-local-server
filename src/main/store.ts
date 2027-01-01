@@ -2,16 +2,24 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { app } from 'electron'
+import { IPC } from '@shared/ipcChannels'
 import type { AppSnapshot } from '@shared/api'
 import type {
   Command,
   CommandInput,
   PersistedState,
   Project,
-  ProjectInput
+  ProjectInput,
+  RemoteCredentials
 } from '@shared/types'
+import { broadcast } from './broadcast'
 
-const EMPTY: PersistedState = { projects: [], commands: [], autoLaunchEnabled: false }
+const EMPTY: PersistedState = {
+  projects: [],
+  commands: [],
+  autoLaunchEnabled: false,
+  remoteAccessEnabled: false
+}
 
 let statePath = ''
 let state: PersistedState = EMPTY
@@ -30,7 +38,9 @@ function load(): PersistedState {
     return {
       projects: Array.isArray(parsed.projects) ? parsed.projects : [],
       commands: Array.isArray(parsed.commands) ? parsed.commands : [],
-      autoLaunchEnabled: Boolean(parsed.autoLaunchEnabled)
+      autoLaunchEnabled: Boolean(parsed.autoLaunchEnabled),
+      remoteAccessEnabled: Boolean(parsed.remoteAccessEnabled),
+      remoteCredentials: parsed.remoteCredentials
     }
   } catch (error) {
     // Keep the unreadable file — the next write would otherwise erase whatever
@@ -50,8 +60,11 @@ function load(): PersistedState {
 function persist(): void {
   mkdirSync(dirname(statePath), { recursive: true })
   const tmp = `${statePath}.tmp`
-  writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf-8')
+  // Readable by this user only: it holds the phone-access login.
+  writeFileSync(tmp, JSON.stringify(state, null, 2), { encoding: 'utf-8', mode: 0o600 })
   renameSync(tmp, statePath)
+  // An edit made on the phone has to show up on the PC, and the other way round.
+  broadcast(IPC.stateChanged, snapshot())
 }
 
 export function snapshot(): AppSnapshot {
@@ -147,5 +160,24 @@ export function getAutoLaunchEnabled(): boolean {
 
 export function setAutoLaunchEnabled(enabled: boolean): void {
   state.autoLaunchEnabled = enabled
+  persist()
+}
+
+export function getRemoteAccessEnabled(): boolean {
+  // Never on without a login, whatever the file says.
+  return state.remoteAccessEnabled && state.remoteCredentials !== undefined
+}
+
+export function setRemoteAccessEnabled(enabled: boolean): void {
+  state.remoteAccessEnabled = enabled
+  persist()
+}
+
+export function getRemoteCredentials(): RemoteCredentials | undefined {
+  return state.remoteCredentials
+}
+
+export function setRemoteCredentials(credentials: RemoteCredentials): void {
+  state.remoteCredentials = credentials
   persist()
 }

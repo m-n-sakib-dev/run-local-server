@@ -78,6 +78,22 @@ to be older:
 SERVER_MANAGER_PRETEND_VERSION=0.0.1 "/Applications/Server Manager.app/Contents/MacOS/Server Manager"
 ```
 
+## Controlling it from a phone
+
+With [Tailscale](https://tailscale.com) on both the computer and the phone, turn on
+**Settings → Phone access**, choose a username and password, and open the address it shows (`http://100.x.y.z:4780`)
+in the phone's browser. You get the same projects, commands and live terminals, and
+can start, stop, type and edit from there. The app has to be running; the tray is
+enough. Each computer has its own address.
+
+- **Anyone with the login can run commands on the computer.** The server listens on the
+  Tailscale address only, not on your Wi-Fi/LAN, and is off until you turn it on.
+- A phone stays logged in for 180 days. **Change login** in the same place sets a new
+  username or password (also if you forgot the old one) and logs out every phone.
+- A terminal keeps the size it has on the computer and the phone wraps the output.
+  For full-screen programs, **Fit** resizes it to the phone; it goes back when
+  the window on the computer is focused again.
+
 ## Releasing
 
 Bump `version` in `package.json`, then push a tag:
@@ -127,6 +143,9 @@ to sign with a Developer ID and notarise the build.
 | `src/main/store.ts` | Project + command definitions, JSON in `userData` |
 | `src/main/ipc/` | IPC handlers, one file per area |
 | `src/preload/index.ts` | The typed `window.api` bridge |
+| `src/main/remoteServer.ts` | Phone access: serves the UI and a WebSocket over Tailscale |
+| `src/main/remoteAuth.ts` | Phone login: password hash, tokens, lockout after wrong tries |
+| `src/renderer/src/remoteApi.ts` | `window.api` for a phone's browser, over that WebSocket |
 | `src/renderer/src/components/TerminalView.tsx` | xterm.js instance per command |
 | `src/renderer/src/styles/index.css` | **All colour tokens**, light and dark |
 | `src/shared/` | Types and channel names shared by all three processes |

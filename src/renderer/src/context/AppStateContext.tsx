@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode
 } from 'react'
+import { useReconnects } from '../hooks/useReconnects'
 import type { AppSnapshot } from '@shared/api'
 import type { Command, CommandRuntimeState, Project } from '@shared/types'
 
@@ -29,6 +30,7 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
   const [snapshot, setSnapshot] = useState<AppSnapshot>({ projects: [], commands: [] })
   const [runtime, setRuntime] = useState<Record<string, CommandRuntimeState>>({})
   const [loaded, setLoaded] = useState(false)
+  const reconnects = useReconnects()
 
   useEffect(() => {
     let active = true
@@ -41,18 +43,22 @@ export function AppStateProvider({ children }: { children: ReactNode }): React.J
       setSnapshot(state)
       setRuntime(statuses)
       setLoaded(true)
-    })()
+    })().catch((error) => console.error('Could not load state:', error))
 
     // Resubscribe on mount so a reopened window reflects what's actually running.
     const unsubscribe = window.api.onStatusChanged((state) => {
       setRuntime((prev) => ({ ...prev, [state.commandId]: state }))
     })
 
+    // Edits can come from another device, not just from this window.
+    const unsubscribeState = window.api.onStateChanged(setSnapshot)
+
     return () => {
       active = false
       unsubscribe()
+      unsubscribeState()
     }
-  }, [])
+  }, [reconnects])
 
   const mutate = useCallback(async (action: () => Promise<AppSnapshot>) => {
     setSnapshot(await action())

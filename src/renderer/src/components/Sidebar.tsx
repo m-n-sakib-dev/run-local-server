@@ -9,66 +9,78 @@ import { StatusDot } from './StatusBadge'
 export function Sidebar({
   selectedId,
   onSelect,
-  onAddProject
+  onAddProject,
+  open,
+  onClose
 }: {
   selectedId: string | null
   onSelect: (id: string) => void
   onAddProject: () => void
+  /** Phone only, where the sidebar slides in over the page. */
+  open: boolean
+  onClose: () => void
 }): React.JSX.Element {
   const { projects, commandsOf, statusOf } = useAppState()
   const { width, startResize, resetWidth } = useResizableWidth()
 
   return (
-    <aside
-      className="relative flex shrink-0 flex-col border-r border-border bg-raised"
-      style={{ width }}
-    >
-      {/* Drag the right edge to resize; double-click to reset. */}
-      <div
-        className="no-drag absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize transition-colors hover:bg-accent/30"
-        onPointerDown={startResize}
-        onDoubleClick={resetWidth}
-        title="Drag to resize"
-      />
-      {/* Left of this strip is where macOS puts the traffic lights, so the
-          branding sits just below them. */}
-      <div className="drag h-11 shrink-0" />
+    <>
+      {open && (
+        <div className="fixed inset-0 z-30 hidden bg-black/40 phone:block" onClick={onClose} />
+      )}
+      <aside
+        className={`relative flex shrink-0 flex-col border-r border-border bg-raised phone:fixed phone:inset-y-0 phone:left-0 phone:z-40 phone:max-w-[85vw] phone:transition-[translate,visibility] phone:duration-200 ${
+          open ? 'phone:translate-none' : 'phone:invisible phone:-translate-x-full'
+        }`}
+        style={{ width }}
+      >
+        {/* Drag the right edge to resize; double-click to reset. */}
+        <div
+          className="no-drag absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize transition-colors hover:bg-accent/30 phone:hidden"
+          onPointerDown={startResize}
+          onDoubleClick={resetWidth}
+          title="Drag to resize"
+        />
+        {/* Left of this strip is where macOS puts the traffic lights, so the
+            branding sits just below them. */}
+        <div className="drag h-11 shrink-0 web:h-3" />
 
-      <div className="drag flex items-center gap-2 px-3 pb-3">
-        <Logo className="h-[22px] w-[22px] shrink-0" />
-        <span className="text-lg font-semibold">Server Manager</span>
-      </div>
+        <div className="drag flex items-center gap-2 px-3 pb-3">
+          <Logo className="h-[22px] w-[22px] shrink-0" />
+          <span className="text-lg font-semibold">Server Manager</span>
+        </div>
 
-      <div className="flex items-center justify-between px-3 pb-2">
-        <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
-          Projects
-        </span>
-        <button className="icon-btn no-drag" onClick={onAddProject} title="New project">
-          <PlusIcon />
-        </button>
-      </div>
+        <div className="flex items-center justify-between px-3 pb-2">
+          <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            Projects
+          </span>
+          <button className="icon-btn no-drag" onClick={onAddProject} title="New project">
+            <PlusIcon />
+          </button>
+        </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 pb-2">
-        {projects.length === 0 ? (
-          <p className="px-2 py-6 text-center text-muted">No projects yet.</p>
-        ) : (
-          projects.map((project) => (
-            <ProjectRow
-              key={project.id}
-              project={project}
-              active={project.id === selectedId}
-              running={
-                commandsOf(project.id).filter((c) => statusOf(c.id).status === 'running').length
-              }
-              total={commandsOf(project.id).length}
-              onSelect={() => onSelect(project.id)}
-            />
-          ))
-        )}
-      </nav>
+        <nav className="flex-1 overflow-y-auto px-2 pb-2">
+          {projects.length === 0 ? (
+            <p className="px-2 py-6 text-center text-muted">No projects yet.</p>
+          ) : (
+            projects.map((project) => (
+              <ProjectRow
+                key={project.id}
+                project={project}
+                active={project.id === selectedId}
+                running={
+                  commandsOf(project.id).filter((c) => statusOf(c.id).status === 'running').length
+                }
+                total={commandsOf(project.id).length}
+                onSelect={() => onSelect(project.id)}
+              />
+            ))
+          )}
+        </nav>
 
-      <SidebarFooter />
-    </aside>
+        <SidebarFooter />
+      </aside>
+    </>
   )
 }
 
@@ -138,7 +150,7 @@ function ProjectRow({
   return (
     <button
       onClick={onSelect}
-      className={`mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors ${
+      className={`mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors phone:py-3 ${
         active ? 'bg-accent text-accent-fg' : 'text-fg hover:bg-hover'
       }`}
     >
@@ -162,7 +174,7 @@ function SidebarFooter(): React.JSX.Element {
     <div className="border-t border-border px-2 py-2">
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-muted transition-colors hover:bg-hover hover:text-fg phone:py-3"
       >
         <GearIcon />
         <span className="flex-1 text-left">Settings</span>

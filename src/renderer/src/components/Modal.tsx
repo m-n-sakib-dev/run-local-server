@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { isWeb } from '../platform'
 
 export function Modal({
   title,
@@ -22,7 +23,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6 phone:p-3"
       onMouseDown={onClose}
     >
       <div
@@ -54,16 +55,19 @@ export function DirectoryField({
         onChange={(event) => onChange(event.target.value)}
         spellCheck={false}
       />
-      <button
-        type="button"
-        className="btn-ghost shrink-0"
-        onClick={async () => {
-          const picked = await window.api.selectDirectory()
-          if (picked) onChange(picked)
-        }}
-      >
-        Browse…
-      </button>
+      {/* The folder picker would open on the PC's screen, not the phone's. */}
+      {!isWeb() && (
+        <button
+          type="button"
+          className="btn-ghost shrink-0"
+          onClick={async () => {
+            const picked = await window.api.selectDirectory()
+            if (picked) onChange(picked)
+          }}
+        >
+          Browse…
+        </button>
+      )}
     </div>
   )
 }

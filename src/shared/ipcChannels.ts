@@ -25,11 +25,16 @@ export const IPC = {
   settingsGetAutoLaunch: 'settings:getAutoLaunch',
   settingsSetAutoLaunch: 'settings:setAutoLaunch',
 
+  remoteGetState: 'remote:getState',
+  remoteSetEnabled: 'remote:setEnabled',
+  remoteSetCredentials: 'remote:setCredentials',
+
   updatesGetState: 'updates:getState',
   updatesCheck: 'updates:check',
   updatesInstall: 'updates:install',
 
   // Push channels (main -> renderer)
+  stateChanged: 'state:changed',
   ptyData: 'pty:data',
   commandsStatusChanged: 'commands:statusChanged',
   updatesStateChanged: 'updates:stateChanged'

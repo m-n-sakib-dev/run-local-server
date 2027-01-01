@@ -4,6 +4,18 @@
    Most of the time you won't need it — the tokens below already flip per theme. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* `web:` applies in a phone's browser, never in the app window.
+   `phone:` is the same but only on a narrow screen, so a tablet or another
+   computer opening the page still gets the normal two-column layout. */
+@custom-variant web (&:where([data-platform='web'] *));
+@custom-variant phone {
+  @media (width < 48rem) {
+    &:where([data-platform='web'] *) {
+      @slot;
+    }
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    COLOUR TOKENS — the single source of truth for the whole app.
    Change a value here and it changes everywhere, including the xterm
@@ -142,6 +154,20 @@
    describe the space the overlay leaves free. */
 [data-platform='linux'] .titlebar-inset-right {
   padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 1rem);
+}
+
+/* iOS zooms the page when focusing any field with smaller text than this. */
+[data-platform='web'] input:not([type='checkbox']),
+[data-platform='web'] textarea {
+  font-size: 16px;
+}
+
+/* Finger-sized targets. */
+@media (width < 48rem) {
+  [data-platform='web'] .icon-btn {
+    height: 2.5rem;
+    width: 2.5rem;
+  }
 }
 
 /* Hidden title bar (macOS and Linux): these mark which regions drag the window. */

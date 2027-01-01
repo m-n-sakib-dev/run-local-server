@@ -7,8 +7,8 @@ import type {
   PtyBuffer,
   PtyDataPayload
 } from '@shared/types'
+import { broadcast } from './broadcast'
 import { getCommand, resolveCwd, snapshot } from './store'
-import { getMainWindow } from './window'
 
 /** The user's own login shell when it's one that understands `-ilc` the way
  *  zsh/bash do; otherwise the platform default (zsh on macOS, bash on Linux). */
@@ -42,14 +42,9 @@ const preferredSize = new Map<string, { cols: number; rows: number }>()
 /** In-memory only — output is deliberately never written to disk. */
 const buffers = new Map<string, PtyBuffer>()
 
-function send(channel: string, payload: unknown): void {
-  const win = getMainWindow()
-  if (win && !win.webContents.isDestroyed()) win.webContents.send(channel, payload)
-}
-
 function emitState(state: CommandRuntimeState): CommandRuntimeState {
   lastState.set(state.commandId, state)
-  send(IPC.commandsStatusChanged, state)
+  broadcast(IPC.commandsStatusChanged, state)
   return state
 }
 
@@ -58,7 +53,7 @@ function emitData(commandId: string, data: string): void {
   buffer.seq += data.length
   buffer.text = (buffer.text + data).slice(-MAX_BUFFER_CHARS)
   buffers.set(commandId, buffer)
-  send(IPC.ptyData, { commandId, data, seq: buffer.seq } satisfies PtyDataPayload)
+  broadcast(IPC.ptyData, { commandId, data, seq: buffer.seq } satisfies PtyDataPayload)
 }
 
 /** A terminal replays this on mount and then ignores any chunk at or below `seq`. */

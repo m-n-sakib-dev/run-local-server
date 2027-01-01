@@ -23,8 +23,8 @@ export function CommandPanel({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
-        <div className="min-w-0 flex-1">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-2.5 phone:flex-col phone:items-stretch phone:gap-2 phone:px-3 phone:py-2">
+        <div className="min-w-0 flex-1 phone:flex-none">
           <div className="flex items-center gap-2">
             <span className="font-medium">{command.name}</span>
             <StatusBadge status={state.status} pid={state.pid} />
@@ -42,7 +42,7 @@ export function CommandPanel({
 
         <div className="flex items-center gap-1">
           <button
-            className="btn-primary"
+            className="btn-primary phone:h-10 phone:flex-1"
             disabled={live || busy}
             onClick={() => void window.api.commands.start(command.id)}
           >

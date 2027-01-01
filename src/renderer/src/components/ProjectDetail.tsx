@@ -3,11 +3,18 @@ import type { Command, Project } from '@shared/types'
 import { useAppState } from '../context/AppStateContext'
 import { CommandFormModal } from './CommandFormModal'
 import { CommandPanel } from './CommandPanel'
+import { MenuButton } from './MenuButton'
 import { ProjectFormModal } from './ProjectFormModal'
 import { FolderIcon, PencilIcon, PlayIcon, PlusIcon, TrashIcon } from './icons'
 import { StatusDot } from './StatusBadge'
 
-export function ProjectDetail({ project }: { project: Project }): React.JSX.Element {
+export function ProjectDetail({
+  project,
+  onOpenMenu
+}: {
+  project: Project
+  onOpenMenu: () => void
+}): React.JSX.Element {
   const { commandsOf, statusOf, mutate } = useAppState()
   const commands = commandsOf(project.id)
 
@@ -36,7 +43,8 @@ export function ProjectDetail({ project }: { project: Project }): React.JSX.Elem
 
   return (
     <section className="flex min-w-0 flex-1 flex-col">
-      <header className="drag titlebar-inset-right flex items-center gap-3 border-b border-border px-5 pt-3 pb-3">
+      <header className="drag titlebar-inset-right flex items-center gap-3 border-b border-border px-5 pt-3 pb-3 phone:gap-2 phone:px-2 phone:py-2">
+        <MenuButton onClick={onOpenMenu} />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-semibold">{project.name}</h1>
           {project.cwd && (
@@ -48,15 +56,25 @@ export function ProjectDetail({ project }: { project: Project }): React.JSX.Elem
         </div>
 
         <div className="no-drag flex items-center gap-1">
-          <button className="btn-ghost" onClick={startAll} disabled={commands.length === 0}>
+          <button
+            className="btn-ghost phone:h-10"
+            title="Start all"
+            onClick={startAll}
+            disabled={commands.length === 0}
+          >
             <PlayIcon className="h-3 w-3" />
-            Start all
+            <span className="phone:hidden">Start all</span>
+            <span className="hidden phone:inline">All</span>
           </button>
-          <button className="btn-primary" onClick={() => setCommandForm({})}>
+          <button
+            className="btn-primary phone:h-10"
+            title="New command"
+            onClick={() => setCommandForm({})}
+          >
             <PlusIcon className="h-3.5 w-3.5" />
-            Command
+            <span className="phone:hidden">Command</span>
           </button>
-          <span className="mx-1 h-5 w-px bg-border" />
+          <span className="mx-1 h-5 w-px bg-border phone:hidden" />
           <button
             className="icon-btn"
             title="Edit project"
@@ -79,7 +97,7 @@ export function ProjectDetail({ project }: { project: Project }): React.JSX.Elem
               <button
                 key={command.id}
                 onClick={() => setActiveId(command.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors phone:py-2.5 ${
                   command.id === activeId ? 'bg-hover text-fg' : 'text-muted hover:text-fg'
                 }`}
               >

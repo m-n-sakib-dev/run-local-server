@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { Command, UpdateState } from '@shared/types'
+import { MIN_REMOTE_PASSWORD_LENGTH } from '@shared/remoteProtocol'
+import type { Command, RemoteAccessState, UpdateState } from '@shared/types'
 import { useAppState } from '../context/AppStateContext'
 import { useThemeContext } from '../context/ThemeContext'
 import { useUpdates } from '../hooks/useUpdates'
+import { isWeb } from '../platform'
 import type { ThemeMode } from '../theme'
 import { Modal } from './Modal'
 
@@ -18,10 +20,11 @@ export function SettingsModal({ onClose }: { onClose: () => void }): React.JSX.E
   return (
     <Modal title="Settings" onClose={onClose} wide>
       <div className="space-y-6">
-        <GeneralSection autoLaunch={autoLaunch} setAutoLaunch={setAutoLaunch} />
+        {!isWeb() && <GeneralSection autoLaunch={autoLaunch} setAutoLaunch={setAutoLaunch} />}
+        {!isWeb() && <PhoneAccessSection />}
         <AppearanceSection />
         <AutoStartSection autoLaunch={autoLaunch} />
-        <UpdatesSection />
+        {!isWeb() && <UpdatesSection />}
       </div>
     </Modal>
   )
@@ -67,6 +70,194 @@ function GeneralSection({
   )
 }
 
+function PhoneAccessSection(): React.JSX.Element {
+  const [state, setState] = useState<RemoteAccessState | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [editingLogin, setEditingLogin] = useState(false)
+
+  // Tailscale and phones come and go while this is open.
+  useEffect(() => {
+    const refresh = (): void => void window.api.remoteAccess.getState().then(setState)
+    refresh()
+    const timer = setInterval(refresh, 2000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const toggle = async (): Promise<void> => {
+    // The first time, it needs a login before it can go on.
+    if (!state?.username) {
+      setEditingLogin(!editingLogin)
+      return
+    }
+    setState(await window.api.remoteAccess.setEnabled(!state.enabled))
+  }
+  const saveLogin = async (username: string, password: string): Promise<void> => {
+    const firstTime = !state?.username
+    let next = await window.api.remoteAccess.setCredentials(username, password)
+    if (firstTime) next = await window.api.remoteAccess.setEnabled(true)
+    setState(next)
+    setEditingLogin(false)
+  }
+  const copy = (url: string): void => {
+    window.api.copyText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <Section title="Phone access">
+      <div className="rounded-md border border-border">
+        <label className="flex cursor-pointer items-start justify-between gap-4 px-3 py-2.5">
+          <span>
+            <span className="block font-medium">Control from your phone</span>
+            <span className="mt-0.5 block text-muted">
+              Opens this app in your phone's browser over Tailscale. Anyone with the username and
+              password can run commands on this computer.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            className="mt-1 accent-[var(--accent)]"
+            checked={state?.enabled || (editingLogin && !state?.username)}
+            disabled={!state}
+            onChange={() => void toggle()}
+          />
+        </label>
+
+        {state?.enabled && (
+          <div className="border-t border-border px-3 py-2.5">
+            {state.url ? (
+              <Row
+                left={
+                  <span>
+                    <span className="font-mono text-accent select-text">{state.url}</span>
+                    <span className="block text-muted">
+                      {state.connectedClients > 0
+                        ? `${state.connectedClients} connected`
+                        : 'Open this address on your phone.'}
+                    </span>
+                  </span>
+                }
+                right={
+                  <button className="btn-ghost" onClick={() => copy(state.url!)}>
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                }
+              />
+            ) : (
+              <p className="text-warning">
+                {state.error ?? "Tailscale isn't connected on this computer. Waiting for it…"}
+              </p>
+            )}
+          </div>
+        )}
+
+        {state && editingLogin ? (
+          <PhoneLoginForm
+            username={state.username}
+            onSave={saveLogin}
+            onCancel={() => setEditingLogin(false)}
+          />
+        ) : (
+          state?.username && (
+            <div className="border-t border-border px-3 py-2.5">
+              <Row
+                left={
+                  <span className="block truncate">
+                    Username <span className="font-mono">{state.username}</span>
+                  </span>
+                }
+                right={
+                  <button className="btn-ghost shrink-0" onClick={() => setEditingLogin(true)}>
+                    Change login
+                  </button>
+                }
+              />
+            </div>
+          )
+        )}
+      </div>
+    </Section>
+  )
+}
+
+/** Sets the phone login the first time, and changes it after that. */
+function PhoneLoginForm({
+  username: current,
+  onSave,
+  onCancel
+}: {
+  username: string | null
+  onSave: (username: string, password: string) => Promise<void>
+  onCancel: () => void
+}): React.JSX.Element {
+  const [username, setUsername] = useState(current ?? '')
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const valid = username.trim() !== '' && password.length >= MIN_REMOTE_PASSWORD_LENGTH
+
+  const submit = async (event: React.FormEvent): Promise<void> => {
+    event.preventDefault()
+    try {
+      await onSave(username, password)
+    } catch {
+      setError('Could not save the login. Try again.')
+    }
+  }
+
+  return (
+    <form
+      className="space-y-3 border-t border-border px-3 py-3"
+      onSubmit={(event) => void submit(event)}
+    >
+      <label className="block">
+        <span className="label">Username</span>
+        <input
+          className="input"
+          autoFocus
+          spellCheck={false}
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+        />
+      </label>
+      <div>
+        <label className="label" htmlFor="phone-password">
+          {current ? 'New password' : 'Password'}
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="phone-password"
+            className="input"
+            type={visible ? 'text' : 'password'}
+            autoComplete="new-password"
+            placeholder={`At least ${MIN_REMOTE_PASSWORD_LENGTH} characters`}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <button
+            type="button"
+            className="btn-ghost shrink-0"
+            onClick={() => setVisible(!visible)}
+          >
+            {visible ? 'Hide' : 'Show'}
+          </button>
+        </div>
+      </div>
+      {current && <p className="text-muted">Phones that are logged in will have to log in again.</p>}
+      {error && <p className="text-danger">{error}</p>}
+      <div className="flex justify-end gap-2">
+        <button type="button" className="btn-ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button className="btn-primary" disabled={!valid}>
+          {current ? 'Save' : 'Save and turn on'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function AppearanceSection(): React.JSX.Element {
   const { mode, setMode } = useThemeContext()
 
@@ -105,7 +296,7 @@ function AutoStartSection({ autoLaunch }: { autoLaunch: boolean }): React.JSX.El
         {autoLaunch ? ' — including at login, since Launch at login is on.' : '.'}
       </p>
 
-      {anyAutoStart && !autoLaunch && (
+      {anyAutoStart && !autoLaunch && !isWeb() && (
         <p className="mb-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-warning">
           Turn on Launch at login above to have these servers running as soon as you log in.
         </p>

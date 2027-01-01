@@ -5,6 +5,7 @@ import type {
   Project,
   ProjectInput,
   PtyBuffer,
+  RemoteAccessState,
   ThemeMode,
   TitleBarColors,
   UpdateState
@@ -44,14 +45,22 @@ export interface RendererApi {
   selectDirectory(): Promise<string | null>
   copyText(text: string): void
 
-  /** The OS this runs on — macOS and Linux draw the title bar differently. */
-  platform: NodeJS.Platform
+  /** The OS this runs on — macOS and Linux draw the title bar
+   *  differently. 'web' means a phone's browser, connected through phone access. */
+  platform: NodeJS.Platform | 'web'
   /** Tells main the theme changed, so native chrome (title bar, dialogs) matches. */
   setTheme(mode: ThemeMode, titleBar: TitleBarColors): void
 
   settings: {
     getAutoLaunch(): Promise<boolean>
     setAutoLaunch(enabled: boolean): Promise<boolean>
+  }
+
+  remoteAccess: {
+    getState(): Promise<RemoteAccessState>
+    setEnabled(enabled: boolean): Promise<RemoteAccessState>
+    /** Sets or changes the login. Logs out every phone. */
+    setCredentials(username: string, password: string): Promise<RemoteAccessState>
   }
 
   updates: {
@@ -67,6 +76,11 @@ export interface RendererApi {
    *  `seq` is the cumulative offset, so a late-mounting terminal can replay the
    *  buffer and then skip chunks it already received. */
   onPtyData(commandId: string, cb: (data: string, seq: number) => void): () => void
+  /** Projects or commands were edited, possibly from another device. */
+  onStateChanged(cb: (snapshot: AppSnapshot) => void): () => void
+  /** Phone only: the link to the PC dropped (false) or came back (true), after
+   *  which anything streamed needs loading again. Never fires in the app window. */
+  onConnectionChanged(cb: (connected: boolean) => void): () => void
   /** Subscribes to status changes for every command. Returns an unsubscribe function. */
   onStatusChanged(cb: (state: CommandRuntimeState) => void): () => void
 }

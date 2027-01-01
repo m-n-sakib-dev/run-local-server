@@ -1,6 +1,7 @@
 import { clipboard, dialog, ipcMain } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import { setAutoLaunch, syncAutoLaunchFromOs } from '../autoLaunch'
+import { changeRemoteCredentials, getRemoteAccessState, setRemoteAccess } from '../remoteServer'
 import { checkForUpdates, getUpdateState, installUpdate } from '../updater'
 import type { ThemeMode, TitleBarColors } from '@shared/types'
 import { applyTheme, getMainWindow } from '../window'
@@ -24,6 +25,12 @@ export function registerSystemIpc(): void {
 
   ipcMain.on(IPC.windowSetTheme, (_event, mode: ThemeMode, titleBar: TitleBarColors) =>
     applyTheme(mode, titleBar)
+  )
+
+  ipcMain.handle(IPC.remoteGetState, () => getRemoteAccessState())
+  ipcMain.handle(IPC.remoteSetEnabled, (_event, enabled: boolean) => setRemoteAccess(enabled))
+  ipcMain.handle(IPC.remoteSetCredentials, (_event, username: string, password: string) =>
+    changeRemoteCredentials(username, password)
   )
 
   ipcMain.handle(IPC.updatesGetState, () => getUpdateState())
