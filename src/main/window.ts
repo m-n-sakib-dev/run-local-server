@@ -15,6 +15,10 @@ const isMac = process.platform === 'darwin'
 const isLinux = process.platform === 'linux'
 /** Same height as the renderer's top drag strip (h-11). */
 const TITLE_BAR_HEIGHT = 44
+/** Zoom levels are exponential (scale = 1.2 ^ level): roughly 70% to 207%. */
+const ZOOM_STEP = 0.5
+const MIN_ZOOM_LEVEL = -2
+const MAX_ZOOM_LEVEL = 4
 
 /** Native chrome differs per OS:
  *  macOS  hidden title bar with the traffic lights inset over our own UI.
@@ -48,6 +52,24 @@ export function applyTheme(mode: ThemeMode, titleBar: TitleBarColors): void {
   }
 }
 
+/** Ctrl +/-/0 zoom. On macOS the default app menu provides it; on Linux the menu
+ *  is removed, and its shortcuts go with it. Handled before the page sees the key
+ *  so it works wherever focus is, including inside a terminal. */
+function registerZoomShortcuts(win: BrowserWindow): void {
+  const contents = win.webContents
+  contents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !input.control || input.alt || input.meta) return
+    let level: number
+    // '+' is Shift+'=' on most layouts, so accept both. Numpad keys report the same.
+    if (input.key === '+' || input.key === '=') level = contents.getZoomLevel() + ZOOM_STEP
+    else if (input.key === '-') level = contents.getZoomLevel() - ZOOM_STEP
+    else if (input.key === '0') level = 0
+    else return
+    event.preventDefault()
+    contents.setZoomLevel(Math.min(MAX_ZOOM_LEVEL, Math.max(MIN_ZOOM_LEVEL, level)))
+  })
+}
+
 /** Set on before-quit so the close handler stops intercepting. */
 export function markQuitting(): void {
   quitting = true
@@ -75,10 +97,13 @@ export function createMainWindow(options: { show?: boolean } = {}): BrowserWindo
     }
   })
 
+  if (isLinux) {
+    mainWindow.removeMenu()
+    registerZoomShortcuts(mainWindow)
+  }
+
   // When launched at login we still load the renderer (so autoStart output is
   // captured) but never surface the window.
-  if (isLinux) mainWindow.removeMenu()
-
   mainWindow.on('ready-to-show', () => {
     if (shouldShow) mainWindow?.show()
   })
