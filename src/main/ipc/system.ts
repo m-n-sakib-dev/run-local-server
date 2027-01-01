@@ -1,4 +1,4 @@
-import { dialog, ipcMain } from 'electron'
+import { clipboard, dialog, ipcMain } from 'electron'
 import { IPC } from '@shared/ipcChannels'
 import { setAutoLaunch, syncAutoLaunchFromOs } from '../autoLaunch'
 import { checkForUpdates, getUpdateState, installUpdate } from '../updater'
@@ -13,6 +13,8 @@ export function registerSystemIpc(): void {
       : await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
     return result.canceled ? null : (result.filePaths[0] ?? null)
   })
+
+  ipcMain.on(IPC.clipboardWriteText, (_event, text: string) => clipboard.writeText(text))
 
   ipcMain.handle(IPC.settingsGetAutoLaunch, (): boolean => syncAutoLaunchFromOs())
 

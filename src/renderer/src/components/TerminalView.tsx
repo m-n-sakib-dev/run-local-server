@@ -30,6 +30,18 @@ export function TerminalView({ commandId }: { commandId: string }): React.JSX.El
     const fit = new FitAddon()
     term.loadAddon(fit)
     term.loadAddon(new WebLinksAddon())
+    // Ctrl+C has to stay SIGINT, so copying is Ctrl+Shift+C as in any Linux
+    // terminal. xterm has no binding for it, and unlike Cmd+C on macOS there is
+    // no app menu on Linux to provide one. `code` keeps it layout-independent.
+    term.attachCustomKeyEventHandler((event) => {
+      if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return true
+      if (event.code !== 'KeyC') return true
+      event.preventDefault()
+      if (event.type === 'keydown' && term.hasSelection()) {
+        window.api.copyText(term.getSelection())
+      }
+      return false
+    })
     term.open(host)
     termRef.current = term
 

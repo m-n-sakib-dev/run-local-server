@@ -42,6 +42,7 @@ export interface RendererApi {
   }
 
   selectDirectory(): Promise<string | null>
+  copyText(text: string): void
 
   /** The OS this runs on — macOS and Linux draw the title bar differently. */
   platform: NodeJS.Platform

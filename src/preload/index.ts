@@ -30,6 +30,7 @@ const api: RendererApi = {
   },
 
   selectDirectory: () => ipcRenderer.invoke(IPC.dialogSelectDirectory),
+  copyText: (text) => ipcRenderer.send(IPC.clipboardWriteText, text),
 
   platform: process.platform,
   setTheme: (mode, titleBar) => ipcRenderer.send(IPC.windowSetTheme, mode, titleBar),
