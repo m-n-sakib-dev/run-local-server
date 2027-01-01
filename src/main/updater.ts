@@ -193,7 +193,10 @@ async function fetchLatestFromApi(): Promise<Release | 'rate-limited'> {
  *  redirects to the newest tag, and expanded_assets lists that tag's files.
  *  Sizes aren't listed there (0 = take the download's Content-Length). */
 async function fetchLatestFromWebsite(): Promise<Release> {
-  const latestPage = await net.fetch(`${RELEASES_PAGE}/latest`)
+  // Node's fetch, not net.fetch: Electron leaves `response.url` empty, and the
+  // address we were redirected to is the whole point here.
+  const latestPage = await fetch(`${RELEASES_PAGE}/latest`)
+  if (!latestPage.ok) throw new Error(`GitHub answered ${latestPage.status}.`)
   const tag = /\/releases\/tag\/([^/?#]+)$/.exec(latestPage.url)?.[1]
   if (!tag) throw new Error('No releases have been published yet.')
 
@@ -330,9 +333,23 @@ rm -rf "${workDir}"
   app.quit()
 }
 
+/** Runs a command as root behind the desktop's password prompt. */
+async function runAsRoot(command: string[]): Promise<void> {
+  const pkexec = ['/usr/bin/pkexec', ...command]
+  try {
+    await run(pkexec[0], pkexec.slice(1))
+  } catch (error) {
+    // Despite the wording, pkexec itself is usually fine. Depending on how the app
+    // was launched, Linux can bar it and everything it starts from gaining root.
+    // The user's systemd isn't under that restriction, so have it start pkexec.
+    if (!/must be setuid root/i.test(errorMessage(error))) throw error
+    await run('systemd-run', ['--user', '--wait', '--pipe', '--collect', '--quiet', ...pkexec])
+  }
+}
+
 async function installDeb(deb: string, workDir: string): Promise<void> {
   try {
-    await run('/usr/bin/pkexec', ['dpkg', '-i', deb])
+    await runAsRoot(['dpkg', '-i', deb])
   } catch (error) {
     // 126: the user dismissed the password prompt.
     throw new Error(
